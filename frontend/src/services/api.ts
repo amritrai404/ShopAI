@@ -36,6 +36,16 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return res.json()
 }
 
+export interface UploadResult {
+  filename: string
+  rows_total: number
+  rows_inserted: number
+  rows_skipped: number
+  rows_duplicate: number
+  errors: string[]
+  status: string
+}
+
 export const api = {
   health: () => get<{ status: string; app: string }>('/health'),
   revenue: (start: string, end: string) =>
@@ -51,9 +61,8 @@ export const api = {
   forecast: (days = 7) => get<ForecastResponse>('/forecast', { days }),
   chat: (message: string, sessionId?: string | null) =>
     post<ChatResponse>('/chat', { message, session_id: sessionId ?? null, mode: 'local' }),
-  
-  // Naya CSV Upload function add kiya gaya hai
-  uploadCsv: async (file: File) => {
+
+  uploadCsv: async (file: File): Promise<UploadResult> => {
     const formData = new FormData()
     formData.append('file', file)
     const res = await fetch('/api/data/upload', {
@@ -64,6 +73,6 @@ export const api = {
       const text = await res.text()
       throw new Error(`Upload failed: ${text}`)
     }
-    return res.json() as Promise<{ filename: string; rows_processed: number; status: string }>
+    return res.json() as Promise<UploadResult>
   },
 }
