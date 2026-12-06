@@ -1,344 +1,199 @@
-ShopMate — Your AI Business Partner
+# ShopMate - Your AI Business Partner
 
 Local-first AI business intelligence for small shops.
 No paid LLM API keys required.
 
-Tech Stack
-Backend: FastAPI, Python
-Database: PostgreSQL
-ML: scikit-learn
-Local AI: Ollama
-Vector Search: FAISS
-Frontend: React, TypeScript, Vite
-Migrations: Alembic
-Deployment: Docker, Nginx
-Quick Start
-1. Clone the Repository
-bash
-git clone <your-repository-url>
-cd ShopAI
+## Tech Stack
+- Backend: FastAPI, Python
+- Database: PostgreSQL
+- ML: scikit-learn
+- Local AI: Ollama
+- Vector Search: FAISS
+- Frontend: React, TypeScript, Vite
+- Migrations: Alembic
+- Deployment: Docker, Nginx
 
-2. Configure Environment
-bash
-cp .env.example .env
+## Quick Start
 
+### 1. Clone the Repository
+    git clone <your-repository-url>
+    cd ShopAI
 
-Update the .env file with your database and application settings.
+### 2. Configure Environment
+    cp .env.example .env
+Update .env with your database and application settings.
 
-3. Setup Backend
-bash
-cd backend
+### 3. Setup Backend
+    cd backend
+    python -m venv .venv
 
-python -m venv .venv
+Windows:
+    .venv\Scripts\Activate.ps1
 
+Linux/Mac:
+    source .venv/bin/activate
 
-Activate the virtual environment.
+    pip install -r requirements.txt
+    uvicorn app.main:app --reload
 
-Windows PowerShell:
+Backend: http://localhost:8000
+Swagger: http://localhost:8000/docs
 
-powershell
-.venv\Scripts\Activate.ps1
-
-
-Linux / macOS:
-
-bash
-source .venv/bin/activate
-
-
-Install dependencies:
-
-bash
-pip install -r requirements.txt
-
-
-Start the backend:
-
-bash
-uvicorn app.main:app --reload
-
-
-Backend API: http://localhost:8000
-
-Swagger documentation: http://localhost:8000/docs
-
-4. Setup Frontend
-
-Open another terminal:
-
-bash
-cd frontend
-npm install
-npm run dev
-
+### 4. Setup Frontend
+    cd frontend
+    npm install
+    npm run dev
 
 Frontend: http://localhost:5173
 
-5. Docker Setup (Optional)
+### 5. Docker Setup (Optional)
+    cd infra
+    docker compose up --build
 
-From the project root, run:
+## Features
 
-bash
-cd infra
-docker compose up --build
+### 1. CSV Upload & Data Cleaning
+- Flexible CSV headers (multiple naming conventions)
+- Automatic duplicate detection
+- Row-level validation and error reporting
+- Automatic product ID generation (P-{hash}) when only product names provided
+- Upload statistics: rows_total, rows_inserted, rows_skipped, rows_duplicate
 
+### 2. Business Analytics
+- Revenue analysis
+- Profit analysis
+- Top-selling products
+- Low-stock products
+- Monthly sales trends
 
-Make sure the Docker Compose filename matches the actual file in the infra directory.
+### 3. Machine Learning Forecasting
+- Sales forecasting using ML
+- Recursive sales prediction
+- Configurable forecast periods
 
-Features
-1. CSV Upload & Data Cleaning
-Upload sales, products, and business data through CSV files.
-Flexible CSV headers.
-Supports multiple column naming conventions.
-Automatic duplicate detection.
-Row-level validation and error reporting.
-Automatic product ID generation when only product names are provided.
-Upload statistics, including successful, failed, and duplicate rows.
-2. Business Analytics
-Revenue analysis.
-Profit analysis.
-Top-selling products.
-Low-stock product identification.
-Monthly sales trends.
-Business performance insights.
-3. Machine Learning Forecasting
-Sales forecasting using machine learning.
-Recursive sales prediction.
-Configurable forecast periods.
-Future sales trend estimation.
-4. AI Business Chat
-Local AI-powered business assistant.
-Ollama integration.
-No paid LLM API key required for local AI mode.
-Ask questions about business performance.
-Get AI-assisted business insights.
-5. RAG (Retrieval-Augmented Generation)
-PDF document upload.
-Text extraction and processing.
-Document chunking.
-Semantic embeddings.
-FAISS vector indexing.
-Semantic document search.
-Retrieve relevant information from uploaded documents.
-6. Full-Stack Dashboard
-React + TypeScript frontend.
-Business analytics dashboard.
-CSV upload interface.
-Sales forecasting interface.
-AI chat interface.
-Document management interface.
-Project Status
-Core Development — Completed
-Repository and folder structure.
-CSV upload and data cleaning.
-Flexible CSV header mapping.
-Duplicate detection and row-level error reporting.
-PostgreSQL database schema.
-Alembic database migrations.
-Business analytics engine.
-Machine learning forecasting.
-Local AI chat integration.
-RAG pipeline.
-PDF upload and semantic search.
-React + TypeScript frontend.
-Dashboard and application pages.
-Docker Compose configuration.
-Remaining Work
-GitHub Actions CI/CD pipeline.
-AWS deployment.
-Production deployment and testing.
-Project Structure
-text
-ShopAI/
-│
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── data.py
-│   │   │   ├── analytics.py
-│   │   │   ├── forecast.py
-│   │   │   ├── chat.py
-│   │   │   └── documents.py
-│   │   │
-│   │   ├── core/
-│   │   │   ├── config.py
-│   │   │   └── logging.py
-│   │   │
-│   │   ├── db/
-│   │   │   ├── session.py
-│   │   │   └── base.py
-│   │   │
-│   │   ├── ml/
-│   │   │   └── forecasting models
-│   │   │
-│   │   ├── models/
-│   │   │   └── SQLAlchemy models
-│   │   │
-│   │   ├── rag/
-│   │   │   ├── PDF extraction
-│   │   │   ├── chunking
-│   │   │   ├── embeddings
-│   │   │   ├── indexing
-│   │   │   └── retrieval
-│   │   │
-│   │   └── schemas/
-│   │       └── Pydantic schemas
-│   │
-│   ├── alembic/
-│   │   └── Database migrations
-│   │
-│   ├── scripts/
-│   │   └── CSV import and cleanup scripts
-│   │
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── Dashboard
-│   │   │   ├── Upload
-│   │   │   ├── Forecast
-│   │   │   ├── Chat
-│   │   │   └── Documents
-│   │   │
-│   │   ├── services/
-│   │   │   └── API client
-│   │   │
-│   │   └── types/
-│   │       └── TypeScript types
-│   │
-│   └── package.json
-│
-├── data/
-│   └── samples/
-│       ├── products.csv
-│       ├── sales.csv
-│       └── expenses.csv
-│
-├── infra/
-│   ├── Docker Compose configuration
-│   ├── Dockerfile
-│   └── nginx configuration
-│
-├── docs/
-│   └── Deployment documentation
-│
-├── .env.example
-├── .gitignore
-└── README.md
+### 4. AI Business Chat
+- Local AI-powered business assistant (Ollama)
+- No paid LLM API key required
 
-CSV Upload Format
+### 5. RAG (Retrieval-Augmented Generation)
+- PDF document upload
+- Text extraction and chunking
+- Semantic embeddings
+- FAISS vector indexing
+- Semantic document search
 
-ShopMate supports flexible CSV column names.
+### 6. Full-Stack Dashboard
+- React + TypeScript frontend
+- Analytics, Upload, Forecast, Chat, Documents pages
 
-Accepted Headers
-Field	Accepted Column Names
-Sale / Invoice ID	sale_id, order_id, invoice_no
-Date	date, order_date, sale_date
-Product ID	product_id, product, product_name, sku, item_code
-Quantity	quantity, qty
-Unit Price	selling_price, unit_price
-Cost	cost_price, unit_cost
-Discount	discount
-Customer	customer_id
-Category	category, region
-Duplicate Detection
+## Project Status
 
-ShopMate checks duplicate records using the following combination:
+### Completed
+- [x] Repository and folder structure
+- [x] CSV upload and data cleaning
+- [x] PostgreSQL schema + Alembic
+- [x] Business analytics engine
+- [x] ML forecasting
+- [x] Local AI chat
+- [x] RAG pipeline
+- [x] Full-stack UI
+- [x] Docker compose
 
-text
-(sale_id, product_id)
+### Remaining
+- [ ] GitHub Actions CI/CD pipeline
+- [ ] AWS deployment
 
+## Project Structure
 
-If the same combination is uploaded again, the duplicate record is skipped.
+    ShopAI/
+      backend/          FastAPI app
+        app/api/        data, analytics, forecast, chat, documents
+        app/core/       config, logging
+        app/db/         session, base
+        app/ml/         forecasting models
+        app/models/     SQLAlchemy models
+        app/rag/        PDF extract, chunk, embed, index, retrieve
+        app/schemas/    Pydantic schemas
+        alembic/        DB migrations
+        scripts/        CSV import and cleanup
+      frontend/         React + TypeScript + Vite
+        src/pages/      Dashboard, Upload, Forecast, Chat, Documents
+        src/services/   API client
+        src/types/      TypeScript types
+      data/samples/     products.csv, sales.csv, expenses.csv
+      infra/            Docker Compose, Dockerfile, nginx config
+      docs/             Deployment docs
 
-The upload response includes:
+## CSV Upload Format
 
-rows_duplicate
-Successful row count.
-Failed row count.
-Row-level validation errors.
-Automatic Product ID Generation
+### Accepted Headers
 
-If the CSV contains only a product name instead of a product ID, ShopMate generates an ID using the following format:
+| Field | Accepted Column Names |
+|---|---|
+| Sale / Invoice ID | sale_id, order_id, invoice_no |
+| Date | date, order_date, sale_date |
+| Product ID | product_id, product, product_name, sku, item_code |
+| Quantity | quantity, qty |
+| Unit Price | selling_price, unit_price |
+| Cost | cost_price, unit_cost |
+| Discount | discount |
+| Customer | customer_id |
+| Category | category, region |
 
-text
-P-{hash}
+### Duplicate Detection
+ShopMate checks duplicates using (sale_id, product_id). If the same combination is uploaded again, the duplicate is skipped.
 
+Upload response includes rows_total, rows_inserted, rows_skipped, rows_duplicate, and row-level errors.
 
-The generated ID remains consistent for the same product name, helping duplicate detection work across repeated uploads.
+### Automatic Product ID Generation
+If CSV has only a product name (no ID), ShopMate generates P-{hash}. The ID stays consistent for the same product name, so dedup works across re-uploads.
 
-API Endpoints
+## API Endpoints
 
-ShopMate provides REST APIs through FastAPI.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /health | Health check |
+| POST | /data/upload | Upload and process CSV |
+| GET | /analytics/revenue?start=...&end=... | Revenue summary |
+| GET | /analytics/profit?start=...&end=... | Profit summary |
+| GET | /analytics/top-products?limit=5 | Top-selling products |
+| GET | /analytics/low-stock?threshold=50 | Low-stock products |
+| GET | /analytics/monthly-trend?start=...&end=... | Monthly trends |
+| GET | /forecast?days=7 | Sales forecasting |
+| POST | /chat | AI business chat |
+| POST | /documents/upload | Upload PDF |
+| GET | /documents | List documents |
+| POST | /documents/search | Semantic search |
+| DELETE | /documents/{id} | Delete document |
 
-Method	Endpoint	Description
-GET	/health	Application health check
-POST	/data/upload	Upload and process CSV data
-GET	/analytics/revenue?start=...&end=...	Revenue summary
-GET	/analytics/profit?start=...&end=...	Profit summary
-GET	/analytics/top-products?limit=5	Top-selling products
-GET	/analytics/low-stock?threshold=50	Low-stock products
-GET	/analytics/monthly-trend?start=...&end=...	Monthly sales trends
-GET	/forecast?days=7	Sales forecasting
-POST	/chat	AI business chat
-POST	/documents/upload	Upload PDF documents
-GET	/documents	List uploaded documents
-POST	/documents/search	Semantic document search
-DELETE	/documents/{id}	Delete a document
-API Documentation
-
-FastAPI automatically generates interactive API documentation.
-
-Swagger UI: http://localhost:8000/docs
+Swagger: http://localhost:8000/docs
 ReDoc: http://localhost:8000/redoc
-Docker
 
-Docker Compose can be used to run the application services together.
+## Docker
 
-From the infrastructure directory:
+    cd infra
+    docker compose up --build
 
-bash
-cd infra
-docker compose up --build
+Background:
+    docker compose up --build -d
 
+Check status:
+    docker compose ps
 
-To run services in the background:
+Logs:
+    docker compose logs -f
 
-bash
-docker compose up --build -d
+Stop:
+    docker compose down
 
+## Future Improvements
+- GitHub Actions automated testing and CI/CD
+- AWS cloud deployment
+- Production-grade monitoring and logging
+- Improved forecasting models
+- Multi-store business support
+- Role-based authentication
 
-To check running containers:
-
-bash
-docker compose ps
-
-
-To view logs:
-
-bash
-docker compose logs -f
-
-
-To stop services:
-
-bash
-docker compose down
-
-Future Improvements
-GitHub Actions automated testing and CI/CD.
-AWS cloud deployment.
-Production-grade monitoring and logging.
-Improved forecasting models.
-Advanced business intelligence.
-More local AI model support.
-Multi-store business support.
-Role-based authentication and authorization.
-License
+## License
 
 MIT License
-
-ShopMate — Your AI Business Partner
-
-Built to help small businesses understand their data, forecast sales, and make smarter business decisions using AI.
