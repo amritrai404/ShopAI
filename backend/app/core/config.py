@@ -1,29 +1,48 @@
+from __future__ import annotations
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_env: str = "development"
-    secret_key: str = "change-me-in-production"
-
-    database_url: str = (
-        "postgresql+psycopg://shopai:shopai_dev_password@127.0.0.1:5432/shopai"
-    )
-
-    chat_default_mode: str = "local"
-
-    ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:3b-instruct"
-    ollama_timeout: float = 120.0
-    ollama_max_retries: int = 2
-
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    faiss_index_dir: str = "./faiss_index"
-    upload_dir: str = "./data/uploads"
-
     model_config = SettingsConfigDict(
-        env_file="../.env",
+        env_file=".env",
+        env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    # Database
+    database_url: str = "postgresql://shopai:shopai123@localhost:5432/shopai"
+
+    # App
+    app_name: str = "ShopAI"
+    debug: bool = False
+
+    # Uploads
+    upload_dir: str = "/tmp/uploads"
+
+    # Ollama / local AI
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.1"
+
+    # RAG
+    rag_index_dir: str = "/tmp/rag_index"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _use_psycopg_driver(cls, value: str) -> str:
+        """
+        Render/Heroku bare `postgres://` ya `postgresql://` URLs dete hain.
+        SQLAlchemy ko explicit driver chahiye, warna psycopg2 dhoondhta hai.
+        Hamare paas psycopg (v3) installed hai, isliye rewrite karo.
+        """
+        if not isinstance(value, str):
+            return value
+        if value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql+psycopg://", 1)
+        if value.startswith("postgresql://"):
+            return value.replace("postgresql://", "postgresql+psycopg://", 1)
+        return value
 
 
 settings = Settings()
