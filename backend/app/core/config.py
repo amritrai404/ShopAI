@@ -27,6 +27,7 @@ class Settings(BaseSettings):
 
     # RAG
     rag_index_dir: str = "/tmp/rag_index"
+    embedding_model: str = "all-MiniLM-L6-v2"
 
     @field_validator("database_url", mode="before")
     @classmethod
