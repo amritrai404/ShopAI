@@ -43,7 +43,7 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://shopai-frontend.onrender.com",  # update after frontend deploy
+        "https://shopai-frontend-hkgp.onrender.com",  # Render frontend
     ],
     allow_credentials=True,
     allow_methods=["*"],
