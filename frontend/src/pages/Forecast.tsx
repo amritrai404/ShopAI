@@ -31,7 +31,7 @@ export default function Forecast() {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="date" />
             <YAxis tickFormatter={(val) => `₹${val}`} />
-            <Tooltip formatter={(val: number) => [`₹${val.toFixed(2)}`, 'Predicted Revenue']} />
+              <Tooltip formatter={((val: number) => [`₹${val.toFixed(2)}`, 'Predicted Revenue']) as any} />
             <Line type="monotone" dataKey="revenue" stroke="#0f172a" strokeWidth={2} dot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>

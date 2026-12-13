@@ -31,11 +31,12 @@ export default function Dashboard() {
   if (error) return <div className="p-6 text-red-600">Error: {error}</div>
   if (!revenue || !profit) return <div className="p-6">Loading…</div>
 
-  const fmt = (v: string) => `₹${parseFloat(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+  const fmt = (v: number | string) =>
+    `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 
   const chartData = trend.map((r) => ({
     month: r.month?.slice(0, 7) ?? '',
-    net: parseFloat(r.net),
+    net: r.net,
   }))
 
   return (
@@ -70,7 +71,7 @@ export default function Dashboard() {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" />
             <YAxis />
-            <Tooltip formatter={(v: number) => fmt(String(v))} />
+            <Tooltip formatter={((v: number) => fmt(v)) as any} />
             <Line type="monotone" dataKey="net" stroke="#0f172a" strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>

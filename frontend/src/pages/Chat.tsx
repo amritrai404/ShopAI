@@ -25,7 +25,7 @@ export default function Chat() {
 
     try {
       const res = await api.chat(text, sessionId)
-      setSessionId(res.session_id)
+      setSessionId(res.session_id ?? null)
       setMessages((m) => [...m, { role: 'assistant', content: res.answer, tools: res.tools_used }])
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
@@ -48,7 +48,7 @@ export default function Chat() {
       <div className="flex-1 overflow-auto p-4 space-y-4">
         {messages.length === 0 && (
           <div className="text-center text-slate-400 mt-20">
-            Try: “What was my revenue last month?” or “Show me top products”
+            Try: "What was my revenue last month?" or "Show me top products"
           </div>
         )}
         {messages.map((m, i) => (
