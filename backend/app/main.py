@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 # Import them lazily so a missing heavy dependency (e.g. sentence-transformers
 # on a 512MB Render instance) doesn't crash the whole app at startup.
 # ---------------------------------------------------------------------------
-_rag_available = True
+_rag_available = False
 try:
     from app.api.chat import router as chat_router
     from app.api.documents import router as documents_router
