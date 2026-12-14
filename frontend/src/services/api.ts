@@ -8,14 +8,15 @@ import type {
   RevenueSummary,
 } from '../types'
 
-const BASE = '/api'
+// Production mein Render ka backend URL, local mein proxy fallback
+const BASE = import.meta.env.VITE_API_URL || '/api'
 
 async function get<T>(path: string, params?: Record<string, string | number>): Promise<T> {
   const url = new URL(BASE + path, window.location.origin)
   if (params) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)))
   }
-  const res = await fetch(url.pathname + url.search)
+  const res = await fetch(url.toString())
   if (!res.ok) {
     const body = await res.text()
     throw new Error(`API ${res.status}: ${body}`)
@@ -65,7 +66,7 @@ export const api = {
   uploadCsv: async (file: File): Promise<UploadResult> => {
     const formData = new FormData()
     formData.append('file', file)
-    const res = await fetch('/api/data/upload', {
+    const res = await fetch(`${BASE}/data/upload`, {
       method: 'POST',
       body: formData,
     })
@@ -73,6 +74,10 @@ export const api = {
       const text = await res.text()
       throw new Error(`Upload failed: ${text}`)
     }
-    return res.json() as Promise<UploadResult>
+    const text = await res.text()
+    if (!text) {
+      throw new Error('Server returned empty response. Check backend logs.')
+    }
+    return JSON.parse(text) as UploadResult
   },
 }
