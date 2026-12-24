@@ -180,7 +180,7 @@ Background:
 Check status:
     docker compose ps
 
-Logs:
+Logs :
     docker compose logs -f
 
 Stop:
