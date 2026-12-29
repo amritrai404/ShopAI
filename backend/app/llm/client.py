@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 import httpx
@@ -64,6 +65,78 @@ class OllamaClient:
                 return resp.status_code == 200
         except httpx.RequestError:
             return False
+
+
+class GroqClient:
+    """OpenAI-compatible Groq client (free tier, no credit card)."""
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str | None = None,
+        timeout: float = 60.0,
+    ):
+        self.api_key = api_key
+        self.model = model or os.environ.get(
+            "GROQ_MODEL", "llama-3.1-8b-instant"
+        )
+        self.base_url = "https://api.groq.com/openai/v1"
+        self.timeout = timeout
+
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.3,
+        stream: bool = False,
+    ) -> dict[str, Any]:
+        if not self.api_key:
+            raise OllamaError("GROQ_API_KEY not configured")
+
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+        }
+        if tools:
+            # Groq uses OpenAI tool format. Ollama tools already use OpenAI format.
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                resp = client.post(
+                    f"{self.base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
+                )
+                if resp.status_code == 429:
+                    raise OllamaError(
+                        "Groq rate limit reached (100 req/day on free tier). "
+                        "Try again later."
+                    )
+                resp.raise_for_status()
+                data = resp.json()
+                # Convert OpenAI response -> Ollama-like shape
+                # orchestrator expects: {"message": {...}}
+                choice_msg = data["choices"][0]["message"]
+                return {
+                    "message": choice_msg,
+                    "usage": data.get("usage"),
+                }
+        except httpx.HTTPStatusError as exc:
+            body = exc.response.text[:500]
+            raise OllamaError(
+                f"Groq returned {exc.response.status_code}: {body}"
+            ) from exc
+        except httpx.RequestError as exc:
+            raise OllamaError(f"Cannot reach Groq. Error: {exc}") from exc
+
+    def is_available(self) -> bool:
+        return bool(self.api_key)
 
 
 _client: OllamaClient | None = None

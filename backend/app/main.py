@@ -16,18 +16,26 @@ setup_logging()
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# RAG / chat routers are OPTIONAL.
-# Import them lazily so a missing heavy dependency (e.g. sentence-transformers
-# on a 512MB Render instance) doesn't crash the whole app at startup.
+# Chat router: lightweight (httpx + Groq/Ollama). Always try to load.
 # ---------------------------------------------------------------------------
-_rag_available = False
+_chat_available = False
 try:
     from app.api.chat import router as chat_router
-    from app.api.documents import router as documents_router
+    _chat_available = True
 except Exception as exc:  # pragma: no cover
-    logger.warning("RAG/chat modules unavailable: %s", exc)
-    _rag_available = False
+    logger.warning("Chat module unavailable: %s", exc)
     chat_router = None
+
+# ---------------------------------------------------------------------------
+# Documents (RAG) router: heavy (sentence-transformers, torch, faiss).
+# Optional — skip on small instances (e.g. Render 512MB).
+# ---------------------------------------------------------------------------
+_documents_available = False
+try:
+    from app.api.documents import router as documents_router
+    _documents_available = True
+except Exception as exc:  # pragma: no cover
+    logger.warning("Documents/RAG module unavailable: %s", exc)
     documents_router = None
 
 
@@ -43,7 +51,8 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://shopai-frontend-hkgp.onrender.com",  # Render frontend
+        "https://shopai-frontend-hkgp.onrender.com",
+        "https://shopai-backend-zlrp.onrender.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -77,14 +86,27 @@ async def request_context(request: Request, call_next):
     return response
 
 
+@app.get("/")
+def root():
+    return {
+        "app": "ShopAI",
+        "status": "running",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 # Core routers (always available)
 app.include_router(analytics_router)
 app.include_router(forecast_router)
 app.include_router(data_api.router, prefix="/data", tags=["Data"])
 
-# Optional RAG routers
-if _rag_available:
+# Chat — always load if possible (Groq/Ollama, lightweight)
+if _chat_available:
     app.include_router(chat_router)
+
+# Documents/RAG — optional (heavy deps, disabled on Render free tier)
+if _documents_available:
     app.include_router(documents_router)
 
 
@@ -93,5 +115,6 @@ def health():
     return {
         "status": "ok",
         "app": "ShopAI",
-        "rag_available": _rag_available,
+        "chat_available": _chat_available,
+        "rag_available": _documents_available,
     }
