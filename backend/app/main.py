@@ -92,6 +92,32 @@ async def request_context(request: Request, call_next):
     return response
 
 
+@app.on_event("startup")
+def _auto_train_forecast():
+    """
+    Train forecast model on startup if none exists.
+    Render free tier pe ephemeral filesystem hai — har restart pe model gayab.
+    Startup pe auto-train karo (agar data hai to).
+    """
+    from app.ml.predict import find_latest_model
+
+    if find_latest_model() is not None:
+        return
+
+    try:
+        from app.db.session import SessionLocal
+        from app.api.forecast import _load_sales_df
+        from app.ml.forecast import train_forecast
+
+        with SessionLocal() as db:
+            df = _load_sales_df(db)
+            if not df.empty:
+                train_forecast(df)
+                logger.info("Auto-trained forecast model on startup")
+    except Exception as exc:
+        logger.warning("Auto-train failed: %s", exc)
+
+
 @app.get("/")
 def root():
     return {
