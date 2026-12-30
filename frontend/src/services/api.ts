@@ -55,7 +55,6 @@ export interface LatestRange {
 export const api = {
   health: () => get<{ status: string; app: string }>('/health'),
 
-  // NEW: latest data month range (Dashboard default)
   latestRange: () => get<LatestRange>('/analytics/latest-range'),
 
   revenue: (start: string, end: string) =>

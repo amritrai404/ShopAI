@@ -15,7 +15,7 @@ from app.analytics import (
     get_top_products,
 )
 from app.api.deps import get_db
-from app.models.sale import Sale  # adjust import agar model ka naam/path alag hai
+from app.models.sale import Sale
 from app.schemas.analytics import (
     LowStockItem,
     ProductPerformance,
