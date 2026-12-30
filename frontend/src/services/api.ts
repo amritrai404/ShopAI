@@ -47,8 +47,17 @@ export interface UploadResult {
   status: string
 }
 
+export interface LatestRange {
+  start: string
+  end: string
+}
+
 export const api = {
   health: () => get<{ status: string; app: string }>('/health'),
+
+  // NEW: latest data month range (Dashboard default)
+  latestRange: () => get<LatestRange>('/analytics/latest-range'),
+
   revenue: (start: string, end: string) =>
     get<RevenueSummary>('/analytics/revenue', { start, end }),
   profit: (start: string, end: string) =>

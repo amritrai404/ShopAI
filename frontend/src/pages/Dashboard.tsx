@@ -3,30 +3,45 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { api } from '../services/api'
 import type { MonthlyTrendRow, ProfitSummary, RevenueSummary } from '../types'
 
-function isoDaysAgo(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - days)
-  return d.toISOString().slice(0, 10)
-}
-
 export default function Dashboard() {
-  const start = isoDaysAgo(30)
-  const end = isoDaysAgo(0)
-
+  const [start, setStart] = useState<string>('')
+  const [end, setEnd] = useState<string>('')
   const [revenue, setRevenue] = useState<RevenueSummary | null>(null)
   const [profit, setProfit] = useState<ProfitSummary | null>(null)
   const [trend, setTrend] = useState<MonthlyTrendRow[]>([])
   const [error, setError] = useState<string | null>(null)
 
+  // Pehle latest range maango, phir usi range se data
   useEffect(() => {
+    let cancelled = false
+    api
+      .latestRange()
+      .then((r) => {
+        if (cancelled) return
+        setStart(r.start)
+        setEnd(r.end)
+      })
+      .catch((e) => setError(e.message))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!start || !end) return
+    let cancelled = false
     Promise.all([api.revenue(start, end), api.profit(start, end), api.monthlyTrend(start, end)])
       .then(([r, p, t]) => {
+        if (cancelled) return
         setRevenue(r)
         setProfit(p)
         setTrend(t)
       })
       .catch((e) => setError(e.message))
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [start, end])
 
   if (error) return <div className="p-6 text-red-600">Error: {error}</div>
   if (!revenue || !profit) return <div className="p-6">Loading…</div>
@@ -43,7 +58,7 @@ export default function Dashboard() {
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-1">Dashboard</h1>
       <p className="text-slate-500 mb-6 text-sm">
-        Last 30 days · {start} → {end}
+        Latest data month · {start} → {end}
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
