@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 
 from fastapi import FastAPI, Request
@@ -28,14 +29,19 @@ except Exception as exc:  # pragma: no cover
 
 # ---------------------------------------------------------------------------
 # Documents (RAG) router: heavy (sentence-transformers, torch, faiss).
-# Optional — skip on small instances (e.g. Render 512MB).
+# Render free tier (512MB) pe OOM ho jata hai, isliye RENDER=true pe skip.
+# Local pe load hoga (RENDER env var nahi hota).
 # ---------------------------------------------------------------------------
 _documents_available = False
-try:
-    from app.api.documents import router as documents_router
-    _documents_available = True
-except Exception as exc:  # pragma: no cover
-    logger.warning("Documents/RAG module unavailable: %s", exc)
+if os.environ.get("RENDER") != "true":
+    try:
+        from app.api.documents import router as documents_router
+        _documents_available = True
+    except Exception as exc:  # pragma: no cover
+        logger.warning("Documents/RAG module unavailable: %s", exc)
+        documents_router = None
+else:
+    logger.info("Skipping documents router on Render (memory constraint)")
     documents_router = None
 
 
@@ -105,7 +111,7 @@ app.include_router(data_api.router, prefix="/data", tags=["Data"])
 if _chat_available:
     app.include_router(chat_router)
 
-# Documents/RAG — optional (heavy deps, disabled on Render free tier)
+# Documents/RAG — sirf local pe (Render pe skip)
 if _documents_available:
     app.include_router(documents_router)
 
