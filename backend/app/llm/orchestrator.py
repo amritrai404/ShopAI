@@ -42,6 +42,40 @@ def _build_messages(system_prompt, history, user_message, tool_messages):
     return messages
 
 
+def _normalize_tool_calls(tool_calls: list[dict]) -> list[dict]:
+    """
+    Normalize tool_calls from Groq/OpenAI format to a common shape.
+
+    Groq/OpenAI:
+      {"id": "call_x", "type": "function",
+       "function": {"name": "...", "arguments": "{\"start_date\": ...}"}}
+    Ollama:
+      {"function": {"name": "...", "arguments": {"start_date": ...}}}
+
+    Returns list of dicts with:
+      {"id": <str|None>, "function": {"name": <str>, "arguments": <dict>}}
+    """
+    normalized = []
+    for call in tool_calls:
+        fn = call.get("function", {}) or {}
+        raw_args = fn.get("arguments", {})
+        if isinstance(raw_args, str):
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                args = {}
+        else:
+            args = raw_args or {}
+        normalized.append({
+            "id": call.get("id"),  # None for Ollama, "call_x" for Groq
+            "function": {
+                "name": fn.get("name"),
+                "arguments": args,
+            },
+        })
+    return normalized
+
+
 def handle_chat(
     user_message: str,
     session_id: str | None,
@@ -90,43 +124,47 @@ def handle_chat(
         except OllamaError as exc:
             logger.error(f"LLM call failed: {exc}")
             return {
-                "answer": f"I couldn't reach the local AI model. Error: {exc}",
+                "answer": f"I couldn't reach the AI model. Error: {exc}",
                 "session_id": session.id,
                 "tools_used": tools_used,
-                "mode_used": "local",
+                "mode_used": mode_used,
             }
 
-        assistant_msg = response.get("message", {})
+        assistant_msg = response.get("message", {}) or {}
         content = assistant_msg.get("content", "") or ""
-        tool_calls = assistant_msg.get("tool_calls") or []
+        raw_tool_calls = assistant_msg.get("tool_calls") or []
+
+        # Normalize tool_calls (Groq/OpenAI JSON-string args -> dict)
+        tool_calls = _normalize_tool_calls(raw_tool_calls)
 
         if not tool_calls:
             final_content = content
             break
 
-        tool_messages.append({"role": "assistant", "content": content, "tool_calls": tool_calls})
+        # Assistant message with tool_calls (keep original for API round-trip)
+        tool_messages.append({
+            "role": "assistant",
+            "content": content,
+            "tool_calls": raw_tool_calls,
+        })
 
         for call in tool_calls:
             fn = call.get("function", {})
             tool_name = fn.get("name")
-            raw_args = fn.get("arguments", {})
-
-            if isinstance(raw_args, str):
-                try:
-                    args = json.loads(raw_args)
-                except json.JSONDecodeError:
-                    args = {}
-            else:
-                args = raw_args or {}
+            args = fn.get("arguments") or {}
 
             tools_used.append(tool_name)
             result = execute_tool(tool_name, args, db)
 
-            tool_messages.append({
+            tool_msg: dict[str, Any] = {
                 "role": "tool",
                 "name": tool_name,
                 "content": json.dumps(result, default=str),
-            })
+            }
+            # Groq/OpenAI needs tool_call_id; Ollama doesn't require it
+            if call.get("id"):
+                tool_msg["tool_call_id"] = call["id"]
+            tool_messages.append(tool_msg)
 
     if not final_content:
         try:
@@ -136,7 +174,7 @@ def handle_chat(
                 mode=mode,
                 temperature=0.2,
             )
-            final_content = response.get("message", {}).get("content", "")
+            final_content = (response.get("message", {}) or {}).get("content", "")
         except OllamaError:
             final_content = "I gathered the data but couldn't synthesize a response."
 

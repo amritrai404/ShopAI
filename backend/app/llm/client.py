@@ -99,6 +99,7 @@ class GroqClient:
             "model": self.model,
             "messages": messages,
             "temperature": temperature,
+            "max_tokens": 2048,  # reasoning model (gpt-oss-20b) ke liye
         }
         if tools:
             payload["tools"] = tools
