@@ -77,8 +77,10 @@ class GroqClient:
         timeout: float = 60.0,
     ):
         self.api_key = api_key
+        # Groq ne llama-3.1-8b-instant retire kar diya hai (Aug 2026).
+        # Replacement: openai/gpt-oss-20b (free tier pe available).
         self.model = model or os.environ.get(
-            "GROQ_MODEL", "llama-3.1-8b-instant"
+            "GROQ_MODEL", "openai/gpt-oss-20b"
         )
         self.base_url = "https://api.groq.com/openai/v1"
         self.timeout = timeout
@@ -99,7 +101,6 @@ class GroqClient:
             "temperature": temperature,
         }
         if tools:
-            # Groq uses OpenAI tool format. Ollama tools already use OpenAI format.
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
 
@@ -120,8 +121,6 @@ class GroqClient:
                     )
                 resp.raise_for_status()
                 data = resp.json()
-                # Convert OpenAI response -> Ollama-like shape
-                # orchestrator expects: {"message": {...}}
                 choice_msg = data["choices"][0]["message"]
                 return {
                     "message": choice_msg,
